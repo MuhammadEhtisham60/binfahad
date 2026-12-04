@@ -45,15 +45,16 @@ CREATE INDEX IF NOT EXISTS idx_orders_customer ON orders(customer_id);
 function init() {
   fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
   const db = new Database(DB_PATH);
+  db.pragma("busy_timeout = 5000");
   db.pragma("journal_mode = WAL");
   db.pragma("foreign_keys = ON");
   db.exec(schema);
 
   if (db.prepare("SELECT COUNT(*) c FROM categories").get().c === 0) {
-    const insCat = db.prepare("INSERT INTO categories(slug,name,description,image,sort_order) VALUES(?,?,?,?,?)");
+    const insCat = db.prepare("INSERT OR IGNORE INTO categories(slug,name,description,image,sort_order) VALUES(?,?,?,?,?)");
     seedCategories.forEach((c, i) => insCat.run(c.slug, c.name, c.description, c.image, i));
     const insP = db.prepare(
-      `INSERT INTO products(slug,sku,name,category_id,quality,description,composition,length,price,compare_price,stock,featured,bestseller,images,colors,demo)
+      `INSERT OR IGNORE INTO products(slug,sku,name,category_id,quality,description,composition,length,price,compare_price,stock,featured,bestseller,images,colors,demo)
        VALUES(?,?,?,(SELECT id FROM categories WHERE slug=?),?,?,?,?,?,?,?,?,?,?,?,1)`
     );
     seedProducts.forEach((p) =>
@@ -64,7 +65,7 @@ function init() {
   const email = site.adminEmail.toLowerCase();
   const pass = site.adminPassword;
   if (pass && !db.prepare("SELECT 1 FROM admins WHERE email=?").get(email)) {
-    db.prepare("INSERT INTO admins(email,password_hash) VALUES(?,?)").run(email, bcrypt.hashSync(pass, 12));
+    db.prepare("INSERT OR IGNORE INTO admins(email,password_hash) VALUES(?,?)").run(email, bcrypt.hashSync(pass, 12));
   }
   return db;
 }
