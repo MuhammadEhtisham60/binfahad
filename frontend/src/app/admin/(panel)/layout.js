@@ -18,7 +18,7 @@ export default async function AdminLayout({ children }) {
   return (
     <div className="min-h-screen bg-smoke lg:flex">
       <aside className="bg-ink text-smoke lg:w-64 lg:min-h-screen lg:fixed lg:inset-y-0 p-5 flex lg:flex-col gap-4 lg:gap-8 items-center lg:items-stretch overflow-x-auto">
-        <div className="hidden lg:block"><p className="font-logo text-4xl leading-none">Bin Fahad</p><p className="text-[0.6rem] tracking-[0.4em] text-taupe uppercase mt-1">Admin</p></div>
+        <div className="hidden lg:block"><p className="font-logo text-4xl leading-none">FA Fabric&apos;s</p><p className="text-[0.6rem] tracking-[0.4em] text-taupe uppercase mt-1">Admin</p></div>
         <nav className="flex lg:flex-col gap-1 flex-1" aria-label="Admin">
           {NAV.map(([h, l, Icon]) => (
             <Link key={h} href={h} className="flex items-center gap-3 px-3 py-2.5 text-sm hover:bg-bordeaux transition-colors whitespace-nowrap"><Icon size={17} strokeWidth={1.5} />{l}</Link>
