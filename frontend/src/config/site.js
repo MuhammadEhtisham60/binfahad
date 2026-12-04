@@ -5,7 +5,7 @@ export const site = {
   description:
     "BinFahad Fabric's – premium men's unstitched fabrics in Boski, Cotton, Khaddar and Wash & Wear. Refined textures for the modern gentleman.",
   url: "https://binfahad.netlify.app",
-  apiUrl: "https://binfahad-backend.vercel.app/api/v1",
+  apiUrl: process.env.NEXT_PUBLIC_API_URL || "https://binfahad-backend.vercel.app/api/v1",
   authSecret: "binfahad-fabrics-jwt-secret-key-2026-0123456789",
   adminEmail: "admin@fafabrics.pk",
   adminPassword: "FAFabrics@2026",

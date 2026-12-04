@@ -1,7 +1,7 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
 import { site } from "@/config/site";
 
-export const API_BASE = site.apiUrl;
+export const API_BASE = process.env.NEXT_PUBLIC_API_URL || site.apiUrl;
 
 export const erpApi = createApi({
   reducerPath: "erpApi",
