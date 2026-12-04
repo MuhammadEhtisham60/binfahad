@@ -4,7 +4,11 @@ export const site = {
   tagline: "Woven for Distinction. Designed for Elegance.",
   description:
     "BinFahad Fabric's – premium men's unstitched fabrics in Boski, Cotton, Khaddar and Wash & Wear. Refined textures for the modern gentleman.",
-  url: process.env.SITE_URL || "http://localhost:3000",
+  url: "http://localhost:3000",
+  apiUrl: "http://127.0.0.1:8000/api/v1",
+  authSecret: "binfahad-fabrics-jwt-secret-key-2026-0123456789",
+  adminEmail: "admin@fafabrics.pk",
+  adminPassword: "FAFabrics@2026",
   announcement: "Discover the Art of Premium Men's Fabrics",
   currency: "PKR",
   whatsapp: {

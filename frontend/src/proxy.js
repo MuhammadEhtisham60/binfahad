@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { jwtVerify } from "jose";
+import { site } from "@/config/site";
 
-const secret = () => new TextEncoder().encode(process.env.AUTH_SECRET || "insecure-dev-secret-change-me");
+const secret = () => new TextEncoder().encode(site.authSecret);
 
 export async function proxy(req) {
   const { pathname } = req.nextUrl;

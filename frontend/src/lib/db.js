@@ -3,8 +3,10 @@ import bcrypt from "bcryptjs";
 import fs from "node:fs";
 import path from "node:path";
 import { seedCategories, seedProducts } from "./seed-data";
+import { site } from "@/config/site";
 
-const DB_PATH = process.env.DB_PATH || path.join(process.cwd(), "data", "fa.db");
+const isServerless = Boolean(process.env.NETLIFY || process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
+const DB_PATH = process.env.DB_PATH || (isServerless ? "/tmp/fa.db" : path.join(process.cwd(), "data", "fa.db"));
 
 const schema = `
 CREATE TABLE IF NOT EXISTS categories(
@@ -59,8 +61,8 @@ function init() {
     );
   }
 
-  const email = (process.env.ADMIN_EMAIL || "admin@fafabrics.pk").toLowerCase();
-  const pass = process.env.ADMIN_PASSWORD;
+  const email = site.adminEmail.toLowerCase();
+  const pass = site.adminPassword;
   if (pass && !db.prepare("SELECT 1 FROM admins WHERE email=?").get(email)) {
     db.prepare("INSERT INTO admins(email,password_hash) VALUES(?,?)").run(email, bcrypt.hashSync(pass, 12));
   }

@@ -2,9 +2,10 @@ import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import bcrypt from "bcryptjs";
 import { db } from "./db";
+import { site } from "@/config/site";
 
 export const COOKIE = "fa_admin";
-const secret = () => new TextEncoder().encode(process.env.AUTH_SECRET || "insecure-dev-secret-change-me");
+const secret = () => new TextEncoder().encode(site.authSecret);
 
 export async function signSession(admin) {
   return new SignJWT({ id: admin.id, email: admin.email })
