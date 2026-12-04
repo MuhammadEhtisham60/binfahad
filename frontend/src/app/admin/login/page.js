@@ -10,7 +10,7 @@ export default async function LoginPage() {
   return (
     <div className="min-h-screen bg-ink text-smoke grid place-items-center p-6">
       <div className="w-full max-w-sm flex flex-col items-center">
-        <p className="font-logo text-6xl text-center leading-none">FA Fabric&apos;s</p>
+        <p className="font-logo font-bold text-5xl text-center leading-none tracking-[0.04em]">FA Fabric&apos;s</p>
         <p className="text-[0.6rem] tracking-[0.5em] text-taupe uppercase mb-10 mt-1">Admin Dashboard</p>
         <LoginForm />
       </div>

@@ -88,7 +88,7 @@ export default function ErpShell({ children }) {
     <div className="flex flex-col h-full bg-[#111010] text-smoke">
       <div className="p-5 border-b border-taupe/20 flex items-center justify-between">
         <div>
-          <p className="font-logo text-4xl leading-none">FA Fabric&apos;s</p>
+          <p className="font-logo font-bold text-3xl leading-none tracking-[0.04em]">FA Fabric&apos;s</p>
           <p className="text-[0.6rem] tracking-[0.35em] text-taupe uppercase">ERP &amp; Inventory Suite</p>
         </div>
         <button type="button" onClick={() => setMobileOpen(false)} className="lg:hidden p-1 text-taupe"><X size={20} /></button>

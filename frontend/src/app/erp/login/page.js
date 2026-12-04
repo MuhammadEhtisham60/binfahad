@@ -33,7 +33,7 @@ export default function ErpLoginPage() {
   return (
     <div className="min-h-screen bg-ink text-smoke grid place-items-center p-6">
       <div className="w-full max-w-sm">
-        <p className="font-logo text-6xl text-center leading-none">FA Fabric&apos;s</p>
+        <p className="font-logo font-bold text-5xl text-center leading-none tracking-[0.04em]">FA Fabric&apos;s</p>
         <p className="text-[0.62rem] tracking-[0.45em] text-taupe uppercase text-center mt-1 mb-10">ERP Backoffice Login</p>
         <form onSubmit={submit} className="space-y-5">
           <div><label className="label !text-taupe">Staff Email</label><input type="email" required className="field !border-taupe/40 text-smoke" value={v.email} onChange={(e) => setV({ ...v, email: e.target.value })} /></div>

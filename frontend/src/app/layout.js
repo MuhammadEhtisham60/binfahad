@@ -1,11 +1,11 @@
 import "./globals.css";
-import { Cormorant_Garamond, Inter, Great_Vibes, Alex_Brush } from "next/font/google";
+import { Cormorant_Garamond, Inter, Great_Vibes, Abhaya_Libre } from "next/font/google";
 import { site } from "@/config/site";
 
 const serif = Cormorant_Garamond({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-cormorant", display: "swap" });
 const sans = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const script = Great_Vibes({ subsets: ["latin"], weight: "400", variable: "--font-script", display: "swap" });
-const logoFont = Alex_Brush({ subsets: ["latin"], weight: "400", variable: "--font-alex-brush", display: "swap" });
+const logoFont = Abhaya_Libre({ subsets: ["latin"], weight: "700", variable: "--font-abhaya-libre", display: "swap" });
 
 export const metadata = {
   metadataBase: new URL(site.url),
