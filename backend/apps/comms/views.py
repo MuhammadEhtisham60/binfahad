@@ -41,7 +41,7 @@ class NotificationSerializer(serializers.ModelSerializer):
 
 def parse_whatsapp_order_text(text: str):
     """
-    Attempts to parse structured FA Fabric's WhatsApp order messages.
+    Attempts to parse structured BinFahad Fabric's WhatsApp order messages.
     Returns (parsed_dict, confident_bool). If uncertain, flags for manual review.
     """
     lines = [l.strip() for l in (text or "").splitlines() if l.strip()]
@@ -279,7 +279,7 @@ def export_report_view(request):
     rtype = request.query_params.get("type", "sales")
     fmt = (request.query_params.get("file_format") or "xlsx").lower()
 
-    headers, rows, title = [], [], f"FA Fabric's - {rtype.title()} Report"
+    headers, rows, title = [], [], f"BinFahad Fabric's - {rtype.title()} Report"
     if rtype == "sales":
         headers = ["Ref No", "Source", "Customer", "Date", "Status", "Payment", "Total (PKR)"]
         for o in Order.objects.all()[:500]:

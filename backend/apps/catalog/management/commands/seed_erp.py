@@ -147,7 +147,7 @@ class Command(BaseCommand):
                 defaults={
                     "name": name, "category": cat_map.get(cat_s), "collection": col_map.get(col_s),
                     "variety": variety, "quality": quality, "composition": comp, "length": length,
-                    "description": f"Premium unstitched {variety} from FA Fabric's {col_map[col_s].name}. Refined drape and enduring comfort tailored for the modern gentleman.",
+                    "description": f"Premium unstitched {variety} from BinFahad Fabric's {col_map[col_s].name}. Refined drape and enduring comfort tailored for the modern gentleman.",
                     "purchase_price": Decimal(str(p_price)), "avg_cost": Decimal(str(p_price)),
                     "sale_price": Decimal(str(s_price)),
                     "discount_price": Decimal(str(d_price)) if d_price else None,

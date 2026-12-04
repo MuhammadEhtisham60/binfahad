@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+
+# Next.js build & cache
+.next/
+out/
+
+# Local SQLite database
+data/*.db*
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Uploaded media
+public/uploads/*
+!public/uploads/.gitkeep
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
