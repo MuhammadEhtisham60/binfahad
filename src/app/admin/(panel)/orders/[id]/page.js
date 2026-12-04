@@ -68,7 +68,7 @@ export default async function AdminOrderDetailPage({ params }) {
             <p><span className="text-stone">Address:</span> {o.address}, {o.city} {o.postal}</p>
             {waHref && (
               <a href={waHref} target="_blank" rel="noopener noreferrer"
-                className="btn w-full mt-4 border border-[#25D366] text-[#128C7E] hover:bg-[#25D366] hover:text-white">
+                className="btn w-full mt-4 border border-bordeaux text-bordeaux hover:bg-bordeaux hover:text-smoke">
                 <MessageCircle size={16} /> Message Customer on WhatsApp
               </a>
             )}

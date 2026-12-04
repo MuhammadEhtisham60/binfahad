@@ -2,7 +2,7 @@
 export const seedCategories = [
   { slug: "boski", name: "Boski", image: "/images/categories/boski.jpg",
     description: "Luxuriously smooth, silk-like Boski with a lustrous drape – the signature fabric for formal and festive occasions." },
-  { slug: "cotton", name: "Cotton", image: "/images/categories/cotton.jpg",
+  { slug: "cotton", name: "Cotton", image: "/images/categories/cotton-white.jpg",
     description: "Breathable, refined cotton with a crisp hand – effortless comfort for everyday elegance." },
   { slug: "khaddar", name: "Khaddar", image: "/images/categories/khaddar.jpg",
     description: "Richly textured Khaddar woven for warmth and character – a winter classic for the discerning gentleman." },
@@ -44,7 +44,7 @@ const flat = (set) => set;
 
 export const seedProducts = [
   ...mk("boski", "Premium Boski", ["Royal Champagne Boski", "Imperial Ivory Boski", "Midnight Noir Boski", "Heritage Taupe Boski"], "/images/categories/boski.jpg", "Blended polyester-viscose, silk-finish", 6200, "4.5 meters", flat(colors.neutral)),
-  ...mk("cotton", "Fine Cotton", ["Pure White Cotton", "Dove Grey Cotton", "Classic Sand Cotton", "Slate Cotton"], "/images/categories/cotton.jpg", "100% cotton", 3800, "4.5 meters", flat(colors.cool)),
+  ...mk("cotton", "Fine Cotton", ["Pure White Cotton", "Dove Grey Cotton", "Classic Sand Cotton", "Slate Cotton"], "/images/categories/cotton-white.jpg", "100% cotton", 3800, "4.5 meters", flat(colors.cool)),
   ...mk("khaddar", "Heritage Khaddar", ["Stone Brown Khaddar", "Walnut Khaddar", "Ash Khaddar", "Olive Khaddar"], "/images/categories/khaddar.jpg", "Cotton-blend, brushed weave", 4600, "4.5 meters", flat(colors.earth)),
   ...mk("wash-and-wear", "Premium Wash & Wear", ["Charcoal Wash & Wear", "Navy Wash & Wear", "Onyx Wash & Wear", "Bordeaux Wash & Wear"], "/images/categories/wash-and-wear.jpg", "Polyester-viscose blend", 3400, "4.5 meters", flat(colors.dark)),
 ];

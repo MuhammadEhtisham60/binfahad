@@ -10,7 +10,7 @@ export function FounderHome() {
         <div className="relative max-w-md mx-auto lg:mx-0 w-full">
           <div className="absolute -top-4 -left-4 w-full h-full border border-taupe" aria-hidden />
           <ImageReveal className="relative aspect-[4/5] bg-ink" parallax={5}>
-            <div data-parallax className="absolute inset-0 -top-[6%] -bottom-[6%]"><Img src={founder.image} alt={`Portrait of ${founder.name}, ${founder.position}`} sizes="(max-width:1024px) 90vw, 40vw" /></div>
+            <div data-parallax className="absolute inset-0 -top-[6%] -bottom-[6%]"><Img src={founder.image} alt={`Portrait of ${founder.name}, ${founder.position}`} sizes="(max-width:1024px) 90vw, 40vw" className="object-top" /></div>
           </ImageReveal>
         </div>
         <div>
@@ -36,7 +36,7 @@ export function FounderAbout() {
         <div className="relative">
           <div className="absolute top-5 left-5 w-full h-full border border-taupe/60" aria-hidden />
           <ImageReveal className="relative aspect-[4/5] bg-ink" parallax={5}>
-            <div data-parallax className="absolute inset-0 -top-[6%] -bottom-[6%]"><Img src={founder.image} alt={`Portrait of ${founder.name}, ${founder.position}`} sizes="(max-width:1024px) 90vw, 45vw" /></div>
+            <div data-parallax className="absolute inset-0 -top-[6%] -bottom-[6%]"><Img src={founder.image} alt={`Portrait of ${founder.name}, ${founder.position}`} sizes="(max-width:1024px) 90vw, 45vw" className="object-top" /></div>
           </ImageReveal>
         </div>
         <div className="text-taupe">

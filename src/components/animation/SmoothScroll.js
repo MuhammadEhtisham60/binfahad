@@ -43,11 +43,16 @@ export default function SmoothScroll() {
     };
   }, [pathname]);
 
-  // scroll to top + refresh triggers on route change
+  // scroll to top + refresh triggers on route change and window load
   useEffect(() => {
     window.__lenis ? window.__lenis.scrollTo(0, { immediate: true }) : window.scrollTo(0, 0);
     const id = setTimeout(() => ScrollTrigger.refresh(), 300);
-    return () => clearTimeout(id);
+    const onLoad = () => ScrollTrigger.refresh();
+    window.addEventListener("load", onLoad);
+    return () => {
+      clearTimeout(id);
+      window.removeEventListener("load", onLoad);
+    };
   }, [pathname]);
 
   return null;

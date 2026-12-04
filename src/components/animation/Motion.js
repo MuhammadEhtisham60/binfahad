@@ -26,19 +26,29 @@ export function Reveal({ children, className = "", as: Tag = "div", y = 40, dela
   return <Tag ref={ref} className={className} data-reveal-wrap {...rest}>{children}</Tag>;
 }
 
-/** Image curtain reveal + inner parallax. Parent needs fixed aspect ratio to avoid layout shift. */
+/** Image reveal + inner parallax. Parent needs fixed aspect ratio to avoid layout shift. */
 export function ImageReveal({ children, className = "", parallax = 0 }) {
   const ref = useRef(null);
   useEffect(() => {
     if (reduced()) return;
     const el = ref.current;
     const ctx = gsap.context(() => {
-      gsap.fromTo(el, { clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)", duration: 1.3, ease: "power4.inOut",
-        scrollTrigger: { trigger: el, start: "top 88%", once: true } });
+      gsap.fromTo(
+        el,
+        { opacity: 0.01, y: 28 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 1.1,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+          scrollTrigger: { trigger: el, start: "top 95%", once: true, invalidateOnRefresh: true },
+        }
+      );
       const inner = el.querySelector("[data-parallax]");
       if (inner && parallax && !window.matchMedia("(pointer: coarse)").matches) {
         gsap.fromTo(inner, { yPercent: -parallax }, { yPercent: parallax, ease: "none",
-          scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true } });
+          scrollTrigger: { trigger: el, start: "top bottom", end: "bottom top", scrub: true, invalidateOnRefresh: true } });
       }
     }, el);
     return () => ctx.revert();

@@ -1,28 +1,25 @@
-// Centralized hero background slider & brand media configuration.
+// Centralized hero background slider configuration.
 export const heroSlides = [
   {
-    id: "signature-packaging",
-    src: "/images/hero/signature-packaging.jpg",
-    alt: "FA Fabric's signature matte black rigid luxury packaging box with night-bordeaux silk ribbon",
-    label: "Signature Luxury Packaging",
+    id: "gentleman-shawl",
+    src: "/images/hero/gentleman-shawl.jpg",
+    alt: "Pakistani gentleman in a crisp white traditional kurta with a luxurious camel-brown shawl in a royal heritage interior",
+    label: "Heritage White Kurta & Shawl",
+    objectPosition: "object-[72%_18%] sm:object-[80%_20%]",
   },
   {
-    id: "bordeaux-packaging",
-    src: "/images/hero/bordeaux-packaging.jpg",
-    alt: "FA Fabric's royal night-bordeaux luxury textile gift box with dusty-taupe satin ribbon",
-    label: "Royal Bordeaux Packaging",
+    id: "gentleman-boski",
+    src: "/images/hero/gentleman-boski.jpg",
+    alt: "Pakistani gentleman wearing lustrous champagne-cream Boski traditional menswear in a warm heritage lounge",
+    label: "Royal Boski Editorial",
+    objectPosition: "object-[72%_18%] sm:object-[80%_20%]",
   },
   {
     id: "fabric-presentation",
     src: "/images/hero/fabric-presentation.jpg",
-    alt: "Folded men's unstitched Boski and cotton fabrics presented inside an FA Fabric's luxury box",
-    label: "Premium Fabric Presentation",
-  },
-  {
-    id: "brand-editorial",
-    src: "/images/hero/brand-editorial.jpg",
-    alt: "FA Fabric's curated collection of luxury rigid boxes, satin ribbons, and folded men's fabrics",
-    label: "Luxury Brand Editorial",
+    alt: "Close-up luxury editorial of folded champagne Boski and crisp off-white cotton fabrics in FA Fabric's signature box",
+    label: "Fine Fabric & Texture Detail",
+    objectPosition: "object-center sm:object-right",
   },
 ];
 

@@ -131,16 +131,16 @@ export default function Hero() {
                   alt={slide.alt}
                   priority={i === 0}
                   sizes="100vw"
-                  className="object-center sm:object-right"
+                  className={slide.objectPosition || "object-center sm:object-right"}
                 />
               </div>
             </div>
           ))}
         </div>
 
-        {/* Luxury dark readability overlays */}
-        <div className="absolute inset-0 z-[3] bg-gradient-to-r from-ink/95 via-ink/65 to-ink/20 pointer-events-none" />
-        <div className="absolute inset-0 z-[3] bg-gradient-to-t from-ink via-transparent to-ink/45 pointer-events-none" />
+        {/* Subtle black/warm-brown gradient overlay for left-side text readability */}
+        <div className="absolute inset-0 z-[3] bg-gradient-to-r from-ink/95 via-[#1c1410]/65 to-transparent pointer-events-none" />
+        <div className="absolute inset-0 z-[3] bg-gradient-to-t from-ink/90 via-transparent to-ink/35 pointer-events-none" />
       </div>
 
       {/* Stationary foreground editorial copy & CTAs */}

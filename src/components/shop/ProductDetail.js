@@ -73,7 +73,7 @@ export default function ProductDetail({ product: p }) {
           <button disabled={out} onClick={() => add(p, color, qty)} className="btn btn-primary">{out ? "Out of Stock" : "Add to Cart"}</button>
           <button disabled={out} onClick={() => { add(p, color, qty); router.push("/checkout"); }} className="btn btn-outline-dark">Buy Now</button>
         </div>
-        <a href={productInquiryLink(p, color)} target="_blank" rel="noopener noreferrer" className="btn mt-3 w-full border border-[#25D366] text-[#128C7E] hover:bg-[#25D366] hover:text-white">
+        <a href={productInquiryLink(p, color)} target="_blank" rel="noopener noreferrer" className="btn mt-3 w-full border border-bordeaux text-bordeaux hover:bg-bordeaux hover:text-smoke">
           <MessageCircle size={16} /> WhatsApp Order Inquiry
         </a>
 
