@@ -25,6 +25,7 @@ export default async function AdminLayout({ children }) {
           ))}
         </nav>
         <div className="flex lg:flex-col gap-1 text-sm">
+          <Link href="/erp" className="flex items-center gap-3 px-3 py-2.5 bg-bordeaux/80 hover:bg-bordeaux whitespace-nowrap"><ExternalLink size={16} />Full ERP Suite</Link>
           <Link href="/" target="_blank" className="flex items-center gap-3 px-3 py-2.5 hover:bg-bordeaux whitespace-nowrap"><ExternalLink size={16} />View Site</Link>
           <p className="hidden lg:block px-3 text-xs text-taupe truncate">{session.email}</p>
           <LogoutButton />

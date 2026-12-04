@@ -2,33 +2,42 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
+import { useDialog } from "@/components/ui/DialogProvider";
 
 export default function DeleteButton({ url, label = "item", onDeleted }) {
   const router = useRouter();
+  const dialog = useDialog();
   const [busy, setBusy] = useState(false);
 
   async function handle() {
-    if (!confirm(`Are you sure you want to delete this ${label}?`)) return;
+    const ok = await dialog.confirm({
+      title: `Delete ${label}`,
+      message: `Are you sure you want to permanently delete "${label}"? This action cannot be undone.`,
+      confirmLabel: "Delete",
+      cancelLabel: "Cancel",
+      tone: "danger",
+    });
+    if (!ok) return;
     setBusy(true);
     try {
       const r = await fetch(url, { method: "DELETE" });
       const d = await r.json().catch(() => ({}));
       if (!r.ok) {
-        alert(d.error || `Failed to delete ${label}`);
+        await dialog.alert({ title: "Unable to Delete", message: d.error || `Failed to delete ${label}.`, tone: "danger" });
         setBusy(false);
         return;
       }
       if (onDeleted) onDeleted();
       else router.refresh();
     } catch {
-      alert("Network error while deleting.");
+      await dialog.alert({ title: "Network Error", message: "A network error occurred while deleting. Please try again.", tone: "danger" });
       setBusy(false);
     }
   }
 
   return (
     <button type="button" onClick={handle} disabled={busy} aria-label={`Delete ${label}`}
-      className="p-2 text-stone hover:text-red-700 disabled:opacity-40 transition-colors">
+      className="p-2 text-stone hover:text-bordeaux disabled:opacity-40 transition-colors">
       <Trash2 size={16} />
     </button>
   );

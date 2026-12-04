@@ -17,10 +17,12 @@ export const metadata = {
 
 export const viewport = { themeColor: "#0a0908" };
 
+import StoreProvider from "@/components/providers/StoreProvider";
+
 export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${serif.variable} ${sans.variable} ${script.variable}`}>
-      <body>{children}</body>
+      <body><StoreProvider>{children}</StoreProvider></body>
     </html>
   );
 }

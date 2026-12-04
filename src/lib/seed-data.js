@@ -43,8 +43,8 @@ const mk = (category, quality, items, img, comp, price, length, colorSet) =>
 const flat = (set) => set;
 
 export const seedProducts = [
-  ...mk("boski", "Premium Boski", ["Royal Champagne Boski", "Imperial Ivory Boski", "Midnight Noir Boski", "Heritage Taupe Boski"], "/images/categories/boski.jpg", "Blended polyester-viscose, silk-finish", 6200, "4.5 meters", flat(colors.neutral)),
-  ...mk("cotton", "Fine Cotton", ["Pure White Cotton", "Dove Grey Cotton", "Classic Sand Cotton", "Slate Cotton"], "/images/categories/cotton-white.jpg", "100% cotton", 3800, "4.5 meters", flat(colors.cool)),
-  ...mk("khaddar", "Heritage Khaddar", ["Stone Brown Khaddar", "Walnut Khaddar", "Ash Khaddar", "Olive Khaddar"], "/images/categories/khaddar.jpg", "Cotton-blend, brushed weave", 4600, "4.5 meters", flat(colors.earth)),
-  ...mk("wash-and-wear", "Premium Wash & Wear", ["Charcoal Wash & Wear", "Navy Wash & Wear", "Onyx Wash & Wear", "Bordeaux Wash & Wear"], "/images/categories/wash-and-wear.jpg", "Polyester-viscose blend", 3400, "4.5 meters", flat(colors.dark)),
+  ...mk("boski", "Premium Boski", ["Royal Champagne Boski", "Imperial Ivory Boski", "Midnight Noir Boski", "Heritage Taupe Boski", "Sovereign Pearl Boski"], "/images/categories/boski.jpg", "Blended polyester-viscose, silk-finish", 6200, "4.5 meters", flat(colors.neutral)),
+  ...mk("cotton", "Fine Cotton", ["Pure White Cotton", "Dove Grey Cotton", "Classic Sand Cotton", "Slate Cotton", "Ivory Mercerized Cotton"], "/images/categories/cotton-white.jpg", "100% cotton", 3800, "4.5 meters", flat(colors.cool)),
+  ...mk("khaddar", "Heritage Khaddar", ["Stone Brown Khaddar", "Walnut Khaddar", "Ash Khaddar", "Olive Khaddar", "Espresso Royal Khaddar"], "/images/categories/khaddar.jpg", "Cotton-blend, brushed weave", 4600, "4.5 meters", flat(colors.earth)),
+  ...mk("wash-and-wear", "Premium Wash & Wear", ["Charcoal Wash & Wear", "Navy Wash & Wear", "Onyx Wash & Wear", "Bordeaux Wash & Wear", "Taupe Mist Wash & Wear"], "/images/categories/wash-and-wear.jpg", "Polyester-viscose blend", 3400, "4.5 meters", flat(colors.dark)),
 ];

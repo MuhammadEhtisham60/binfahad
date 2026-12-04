@@ -2,12 +2,12 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Search, ShoppingBag, Menu, X } from "lucide-react";
+import { Search, ShoppingBag, Menu, X, User } from "lucide-react";
 import Logo from "./Logo";
 import { useCart } from "@/context/CartContext";
 
 // Pages whose top area is light -> header must be solid from the start.
-const LIGHT_TOP = ["/cart", "/checkout", "/product", "/contact", "/privacy-policy", "/terms-and-conditions", "/return-exchange-policy", "/order"];
+const LIGHT_TOP = ["/cart", "/checkout", "/product", "/contact", "/privacy-policy", "/terms-and-conditions", "/return-exchange-policy", "/order", "/account"];
 
 export default function Header({ categories }) {
   const pathname = usePathname();
@@ -67,6 +67,7 @@ export default function Header({ categories }) {
         </nav>
         <div className="flex items-center gap-1">
           <button aria-label="Search" onClick={() => setSearching((s) => !s)} className="p-3 hover:text-taupe transition-colors"><Search size={20} strokeWidth={1.5} /></button>
+          <Link href="/account" aria-label="Account" className="p-3 hover:text-taupe transition-colors"><User size={20} strokeWidth={1.5} /></Link>
           <Link href="/cart" aria-label={`Shopping bag, ${count} items`} className="p-3 hover:text-taupe transition-colors relative">
             <ShoppingBag size={20} strokeWidth={1.5} />
             {count > 0 && <span className="absolute top-1 right-0 bg-bordeaux text-smoke text-[0.6rem] min-w-[18px] h-[18px] grid place-items-center rounded-full px-1">{count}</span>}

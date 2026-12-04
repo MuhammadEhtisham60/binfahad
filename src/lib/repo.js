@@ -98,14 +98,14 @@ export function createOrder({ customer, items, notes }) {
     }
     if (!clean.length) throw new Error("Your cart is empty.");
     const t = totals(clean);
-    const phone = customer.phone.replace(/[\s-]/g, "");
-    const existing = db.prepare("SELECT id FROM customers WHERE phone=?").get(phone);
+    const whatsapp = String(customer.whatsapp || customer.phone || "").replace(/[\s-]/g, "");
+    const existing = db.prepare("SELECT id FROM customers WHERE phone=?").get(whatsapp);
     let cid;
     if (existing) {
       cid = existing.id;
-      db.prepare("UPDATE customers SET name=?,whatsapp=?,address=?,city=?,postal=? WHERE id=?").run(customer.name.trim(), customer.whatsapp, customer.address.trim(), customer.city.trim(), customer.postal || "", cid);
+      db.prepare("UPDATE customers SET name=?,whatsapp=?,address=?,city=?,postal=? WHERE id=?").run(customer.name.trim(), whatsapp, customer.address.trim(), customer.city.trim(), customer.postal || "", cid);
     } else {
-      cid = db.prepare("INSERT INTO customers(name,phone,whatsapp,address,city,postal) VALUES(?,?,?,?,?,?)").run(customer.name.trim(), phone, customer.whatsapp, customer.address.trim(), customer.city.trim(), customer.postal || "").lastInsertRowid;
+      cid = db.prepare("INSERT INTO customers(name,phone,whatsapp,address,city,postal) VALUES(?,?,?,?,?,?)").run(customer.name.trim(), whatsapp, whatsapp, customer.address.trim(), customer.city.trim(), customer.postal || "").lastInsertRowid;
     }
     const orderNo = `FA-${Date.now().toString(36).toUpperCase()}${Math.floor(Math.random() * 90 + 10)}`;
     const oid = db.prepare("INSERT INTO orders(order_no,customer_id,subtotal,delivery,total,notes,address,city,postal) VALUES(?,?,?,?,?,?,?,?,?)").run(orderNo, cid, t.subtotal, t.delivery, t.total, notes || "", customer.address.trim(), customer.city.trim(), customer.postal || "").lastInsertRowid;
