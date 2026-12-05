@@ -4,7 +4,8 @@ import ErpShell from "@/components/erp/ErpShell";
 import DashboardView from "@/components/erp/DashboardView";
 import { CategoriesView, CollectionsView, InventoryView, ProductsErpView, StockLedgerView } from "@/components/erp/CatalogInventoryViews";
 import { DirectSalesView, OrdersErpView, PurchasePaymentsView, PurchasesView, SuppliersView, WhatsAppInboxView } from "@/components/erp/PurchasingSalesViews";
-import { CustomersErpView, ExpensesView, NotificationsView, PaymentsView, ReportsView, ReturnsView, SettingsErpView, UsersRolesView } from "@/components/erp/FinanceAdminViews";
+import { CustomersErpView, NotificationsView, PaymentsView, ReportsView, ReturnsView, SettingsErpView, UsersRolesView } from "@/components/erp/FinanceAdminViews";
+import { AccountsView, AccountTransfersView, OperatingExpensesView, ProfitLossView } from "@/components/erp/AccountingViews";
 
 const VIEWS = {
   "": DashboardView,
@@ -23,7 +24,10 @@ const VIEWS = {
   "whatsapp-orders": WhatsAppInboxView,
   payments: PaymentsView,
   returns: ReturnsView,
-  expenses: ExpensesView,
+  expenses: OperatingExpensesView,
+  accounts: AccountsView,
+  "account-transfers": AccountTransfersView,
+  "profit-loss": ProfitLossView,
   reports: ReportsView,
   notifications: NotificationsView,
   settings: SettingsErpView,

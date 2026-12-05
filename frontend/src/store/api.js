@@ -20,6 +20,7 @@ export const erpApi = createApi({
     "Suppliers", "Purchases", "PurchasePayments", "Inventory", "StockLedger",
     "Orders", "Sales", "Payments", "Returns", "Expenses", "WhatsApp",
     "Notifications", "Users", "Roles", "Customers", "Wishlist", "Addresses",
+    "Accounts", "Transfers", "ExpenseCategories", "ProfitLoss",
   ],
   endpoints: (b) => ({
     // Auth & Customer Portal
@@ -108,6 +109,22 @@ export const erpApi = createApi({
     getNotifications: b.query({ query: () => "/notifications/", providesTags: ["Notifications"] }),
     markNotificationRead: b.mutation({ query: (id) => ({ url: `/notifications/${id}/mark_read/`, method: "POST" }), invalidatesTags: ["Notifications"] }),
     markAllNotificationsRead: b.mutation({ query: () => ({ url: "/notifications/mark_all_read/", method: "POST" }), invalidatesTags: ["Notifications"] }),
+
+    // Accounting, Financial Accounts, Transfers, Operating Expenses & P&L
+    getFinancialAccounts: b.query({ query: () => "/accounting/accounts/", providesTags: ["Accounts"] }),
+    createFinancialAccount: b.mutation({ query: (body) => ({ url: "/accounting/accounts/", method: "POST", body }), invalidatesTags: ["Accounts", "Dashboard", "ProfitLoss"] }),
+    getAccountLedger: b.query({ query: ({ id, start = "", end = "", search = "" }) => `/accounting/accounts/${id}/ledger/?start=${start}&end=${end}&search=${encodeURIComponent(search)}`, providesTags: ["Accounts"] }),
+    getAccountTransfers: b.query({ query: () => "/accounting/transfers/", providesTags: ["Transfers"] }),
+    createAccountTransfer: b.mutation({ query: (body) => ({ url: "/accounting/transfers/", method: "POST", body }), invalidatesTags: ["Transfers", "Accounts", "Dashboard"] }),
+    getExpenseCategories: b.query({ query: () => "/accounting/expense-categories/", providesTags: ["ExpenseCategories"] }),
+    createExpenseCategory: b.mutation({ query: (body) => ({ url: "/accounting/expense-categories/", method: "POST", body }), invalidatesTags: ["ExpenseCategories"] }),
+    getOperatingExpenses: b.query({ query: (params = {}) => { const sp = new URLSearchParams(params); return `/accounting/expenses/?${sp.toString()}`; }, providesTags: ["Expenses"] }),
+    createOperatingExpense: b.mutation({ query: (body) => ({ url: "/accounting/expenses/", method: "POST", body }), invalidatesTags: ["Expenses", "Accounts", "Dashboard", "ProfitLoss"] }),
+    approveOperatingExpense: b.mutation({ query: (id) => ({ url: `/accounting/expenses/${id}/approve/`, method: "POST" }), invalidatesTags: ["Expenses", "Dashboard", "ProfitLoss"] }),
+    recordExpensePayment: b.mutation({ query: ({ id, ...body }) => ({ url: `/accounting/expenses/${id}/record_payment/`, method: "POST", body }), invalidatesTags: ["Expenses", "Accounts", "Dashboard"] }),
+    deleteOperatingExpense: b.mutation({ query: (id) => ({ url: `/accounting/expenses/${id}/`, method: "DELETE" }), invalidatesTags: ["Expenses"] }),
+    getProfitLoss: b.query({ query: ({ period = "month", start = "", end = "" } = {}) => `/accounting/profit-loss/?period=${period}&start=${start}&end=${end}`, providesTags: ["ProfitLoss", "Sales", "Orders", "Expenses", "Purchases"] }),
+    receiveCustomerPayment: b.mutation({ query: (body) => ({ url: "/accounting/customer-payment/", method: "POST", body }), invalidatesTags: ["Customers", "Accounts", "Dashboard", "Payments"] }),
   }),
 });
 
@@ -128,4 +145,10 @@ export const {
   useGetReturnsQuery, useCreateReturnMutation, useApproveReturnMutation, useGetExpensesQuery, useCreateExpenseMutation,
   useGetWhatsAppInboxQuery, useCreateWhatsAppEntryMutation, useConvertWhatsAppToOrderMutation,
   useGetNotificationsQuery, useMarkNotificationReadMutation, useMarkAllNotificationsReadMutation,
+  useGetFinancialAccountsQuery, useCreateFinancialAccountMutation, useGetAccountLedgerQuery,
+  useGetAccountTransfersQuery, useCreateAccountTransferMutation,
+  useGetExpenseCategoriesQuery, useCreateExpenseCategoryMutation,
+  useGetOperatingExpensesQuery, useCreateOperatingExpenseMutation, useApproveOperatingExpenseMutation,
+  useRecordExpensePaymentMutation, useDeleteOperatingExpenseMutation,
+  useGetProfitLossQuery, useReceiveCustomerPaymentMutation,
 } = erpApi;

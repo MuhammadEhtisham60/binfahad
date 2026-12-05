@@ -43,12 +43,14 @@ export default function DashboardView() {
   const cards = [
     ["Total Revenue", formatPKR(k.total_revenue), "Orders + Direct Sales"],
     ["Gross Profit", formatPKR(k.gross_profit), `COGS: ${formatPKR(k.total_cogs)}`],
-    ["Total Purchases", formatPKR(k.total_purchases), "Posted supplier bills"],
-    ["Total Stock Value", formatPKR(k.total_stock_value), `${k.total_products} products`],
+    ["Operating Expenses", formatPKR(k.total_expenses), "Approved business expenses"],
+    ["Net Profit / Loss", formatPKR(k.net_profit), "Gross Profit - Expenses"],
+    ["Cash in Hand", formatPKR(k.cash_in_hand || 0), "Active cash accounts"],
+    ["Bank Balance", formatPKR(k.bank_balance || 0), "Active bank accounts"],
+    ["Customer Receivables", formatPKR(k.customer_receivables || 0), `${k.total_customers} customers`],
+    ["Supplier Payables", formatPKR(k.supplier_payables || 0), `Purchases: ${formatPKR(k.total_purchases)}`],
+    ["Total Inventory Value", formatPKR(k.total_stock_value), `${k.total_products} products (${k.low_stock_products} low)`],
     ["Pending Orders", k.pending_orders, `${k.confirmed_orders} confirmed`],
-    ["Low / Out of Stock", `${k.low_stock_products} / ${k.out_of_stock_products}`, "Requires restock attention"],
-    ["Total Customers", k.total_customers, `${k.total_sales_count} total sales`],
-    ["Pending Payments", formatPKR(k.pending_payments), "Customer + Supplier dues"],
   ];
 
   return (
@@ -79,6 +81,7 @@ export default function DashboardView() {
         <MiniBarChart title="Monthly Purchases" data={data.charts.monthly_purchases} labelKey="month" valueKey="purchases" color="#5e503f" />
         <MiniBarChart title="Bestselling Products" data={data.charts.bestsellers} labelKey="name" valueKey="revenue" color="#0a0908" />
         <MiniBarChart title="Collection-wise Sales" data={data.charts.collection_sales} labelKey="collection" valueKey="revenue" color="#a9927d" />
+        <MiniBarChart title="Expense Breakdown" data={data.charts.expense_breakdown || []} labelKey="category" valueKey="amount" color="#62192a" />
       </div>
 
       <div className="bg-white border border-stone/20 overflow-x-auto">

@@ -19,6 +19,11 @@ from apps.sales.views import (
 from apps.comms.views import (
     NotificationViewSet, WhatsAppInboxViewSet, dashboard_analytics_view, export_report_view, whatsapp_webhook_view,
 )
+from apps.accounting.views import (
+    AccountTransactionViewSet, AccountTransferViewSet, ChartOfAccountViewSet, ExpenseCategoryViewSet,
+    FinancialAccountViewSet, JournalEntryViewSet, OperatingExpenseViewSet,
+    party_ledger_view, profit_loss_view, receive_customer_payment_view,
+)
 
 router = DefaultRouter()
 router.register("rbac/roles", RoleViewSet, basename="roles")
@@ -42,6 +47,13 @@ router.register("returns", ReturnExchangeViewSet, basename="returns")
 router.register("expenses", ExpenseViewSet, basename="expenses")
 router.register("whatsapp/inbox", WhatsAppInboxViewSet, basename="whatsapp-inbox")
 router.register("notifications", NotificationViewSet, basename="notifications")
+router.register("accounting/coa", ChartOfAccountViewSet, basename="coa")
+router.register("accounting/accounts", FinancialAccountViewSet, basename="financial-accounts")
+router.register("accounting/transactions", AccountTransactionViewSet, basename="account-transactions")
+router.register("accounting/transfers", AccountTransferViewSet, basename="account-transfers")
+router.register("accounting/expense-categories", ExpenseCategoryViewSet, basename="expense-categories")
+router.register("accounting/expenses", OperatingExpenseViewSet, basename="operating-expenses")
+router.register("accounting/journal-entries", JournalEntryViewSet, basename="journal-entries")
 
 urlpatterns = [
     path("django-admin/", admin.site.urls),
@@ -57,6 +69,9 @@ urlpatterns = [
     path("api/v1/whatsapp/webhook/", whatsapp_webhook_view),
     path("api/v1/reports/dashboard/", dashboard_analytics_view),
     path("api/v1/reports/export/", export_report_view),
+    path("api/v1/accounting/profit-loss/", profit_loss_view),
+    path("api/v1/accounting/party-ledger/", party_ledger_view),
+    path("api/v1/accounting/customer-payment/", receive_customer_payment_view),
     path("api/v1/", include(router.urls)),
 ]
 

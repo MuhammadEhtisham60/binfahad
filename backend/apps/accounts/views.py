@@ -26,11 +26,12 @@ class UserSerializer(serializers.ModelSerializer):
     class Meta:
         model = User
         fields = [
-            "id", "email", "full_name", "phone", "whatsapp", "role", "role_name",
+            "id", "email", "full_name", "phone", "whatsapp", "department", "profile_image_url",
+            "role", "role_name", "custom_permissions",
             "is_staff_member", "is_superuser", "is_active", "allowed_modules", "permissions",
-            "password", "created_at",
+            "password", "last_login", "created_at",
         ]
-        read_only_fields = ["is_superuser", "created_at"]
+        read_only_fields = ["is_superuser", "last_login", "created_at"]
 
     def get_allowed_modules(self, obj):
         return obj.allowed_modules()
@@ -71,7 +72,7 @@ class CustomerSerializer(serializers.ModelSerializer):
         model = Customer
         fields = [
             "id", "user", "full_name", "email", "phone", "whatsapp", "address", "city",
-            "postal_code", "balance", "notes", "addresses", "order_count", "total_spent", "created_at",
+            "postal_code", "opening_balance", "balance", "notes", "addresses", "order_count", "total_spent", "created_at",
         ]
 
 

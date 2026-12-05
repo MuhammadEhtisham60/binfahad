@@ -66,3 +66,35 @@ All monetary fields use `DecimalField(max_digits=14, decimal_places=2)`. Atomic 
 - Upgrades `/shop` (**All Collections**) with the collapsible left-sidebar filter panel (All Collections, Availability, Price slider, Color swatches, Fabric Type, Fabric Quality, Length, Discounts/Offers) + mobile drawer + sorting + pagination + Wishlist.
 - Adds Customer Account pages (`/account/login`, `/account/register`, `/account`) and multi-payment Checkout (COD, Card Payment, WhatsApp Order).
 - Upgrades `/admin` into the 20-module ERP Backoffice with permission-aware sidebar, interactive charts, full CRUD tables, printable invoices, WhatsApp Inbox, Returns, Expenses, Reports (Excel/PDF export), Notifications, and Role/User Management.
+
+
+---
+
+# Phase 2: Double-Entry Accounting, Financial Accounts, Expenses, P&L & Enhanced User Management
+
+## 1. New Django App: `backend/apps/accounting/`
+Zero duplication of existing models; extends existing `purchasing`, `sales`, `inventory`, and `accounts` cleanly via additive nullable foreign keys:
+
+### New Normalized Models (All Monetary Fields `DecimalField(max_digits=14, decimal_places=2)`)
+1. `ChartOfAccount` — Double-entry chart of accounts (`code`, `name`, `category` [asset, liability, equity, revenue, cogs, expense], `is_system`, `is_active`). Auto-seeded with standard accounts (1000 Cash & Bank, 1100 Customer Receivables, 1200 Inventory Asset, 2000 Supplier Payables, 3000 Owner Opening Equity, 4000 Sales Revenue, 4100 Sales Returns, 4200 Sales Discounts, 5000 Cost of Goods Sold, 6000 Operating Expenses).
+2. `FinancialAccount` — Business cash/bank/wallet accounts (`name`, `code` auto-generated, `account_type` [cash, bank, mobile_wallet, other], `account_number`, `bank_name`, `opening_balance`, `opening_balance_date`, `coa` FK, `description`, `is_active`). Current balance is NEVER manually overwritten — always calculated from `opening_balance + sum(credit/in) - sum(debit/out)` via `AccountTransaction`.
+3. `AccountTransaction` — Immutable ledger for every FinancialAccount (`transaction_no` unique, `account` FK, `transaction_date`, `transaction_type` [opening_balance, money_received, money_paid, account_transfer, sale_receipt, purchase_payment, expense_payment, customer_payment, supplier_payment, refund, manual_adjustment], `direction` [in, out], `amount`, `running_balance`, `reference_type`, `reference_no`, `description`, `created_by`).
+4. `AccountTransfer` — Transfers between two `FinancialAccount`s (`reference_no`, `from_account`, `to_account`, `amount`, `transfer_date`, `notes`, `status` [posted, reversed]). Never touches P&L.
+5. `JournalEntry` + `JournalEntryLine` — Balanced double-entry accounting (`Total Debit == Total Credit` enforced atomically on post).
+6. `ExpenseCategory` — Dynamic expense categories (11 seeded defaults + unlimited custom).
+7. `OperatingExpense` — Full expense lifecycle (`expense_no` auto-generated, `expense_date`, `category` FK, `title`, `description`, `amount`, `paid_amount`, `payment_account` FK, `payment_method`, `payment_status` [paid, partial, unpaid], `status` [draft, approved, cancelled], `reference_no`, `attachment`, `notes`, `created_by`, `approved_by`). Only `approved` expenses enter P&L.
+8. `ExpensePayment` — Partial/subsequent payments against `OperatingExpense` (atomic deduction from `FinancialAccount`, prevents double-deduction).
+9. `PartyLedgerEntry` — Unified audit ledger for both `Customer` (receivables) and `Supplier` (payables) (`party_type`, `customer` FK, `supplier` FK, `entry_type` [opening, sale, purchase, payment, return, refund, adjustment], `reference_no`, `debit`, `credit`, `balance_after`, `payment_account` FK, `notes`).
+
+## 2. Additive Fields on Existing Models (Zero Breaking Changes)
+- `accounts.User`: `department` (CharField, blank), `profile_image` (ImageField/CharField, blank), `custom_permissions` (JSONField, default=list).
+- `accounts.Customer`: `opening_balance` (DecimalField, default=0).
+- `purchasing.Purchase` & `PurchasePayment`: nullable `payment_account` FK to `accounting.FinancialAccount`.
+- `sales.DirectSale` & `Order`: nullable `payment_account` FK to `accounting.FinancialAccount`.
+
+## 3. Accounting Rules Verified by Automated Test
+- Opening Balances: Cash Rs. 100,000, Bank Rs. 200,000 → Journal Entry DR Cash/Bank, CR Opening Equity.
+- Purchase 10 suits @ Rs. 2,000 (Rs. 10,000 Cash, Rs. 10,000 Credit) → DR Inventory 20,000, CR Cash 10,000, CR Supplier Payable 10,000. NOT an operating expense.
+- Sale 3 suits @ Rs. 3,000 (Rs. 5,000 Cash, Rs. 4,000 Credit) → DR Cash 5,000, DR Receivables 4,000, CR Sales 9,000; DR COGS 6,000, CR Inventory 6,000.
+- Expense Rs. 2,000 Electricity paid from Bank → DR Operating Expense 2,000, CR Bank 2,000.
+- Exact expected results: Cash 95,000 | Bank 198,000 | Supplier Payable 10,000 | Customer Receivable 4,000 | Inventory 7 suits (Rs. 14,000) | COGS 6,000 | Gross Profit 3,000 | Net Profit 1,000.

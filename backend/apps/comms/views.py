@@ -19,6 +19,7 @@ from apps.catalog.models import Product
 from apps.purchasing.models import Purchase, Supplier
 from apps.sales.models import DirectSale, Expense, Order, OrderItem
 from apps.sales.views import OrderSerializer, create_order_atomic
+from apps.accounting.models import FinancialAccount, OperatingExpense
 
 
 class WhatsAppMessageSerializer(serializers.ModelSerializer):
@@ -215,7 +216,17 @@ def dashboard_analytics_view(request):
     sale_rev = DirectSale.objects.aggregate(t=Sum("total_amount"))["t"] or Decimal("0.00")
     sale_cost = DirectSale.objects.aggregate(t=Sum("cost_total"))["t"] or Decimal("0.00")
     total_purchases = Purchase.objects.filter(status="posted").aggregate(t=Sum("total_amount"))["t"] or Decimal("0.00")
-    total_expenses = Expense.objects.aggregate(t=Sum("amount"))["t"] or Decimal("0.00")
+    op_exp_total = OperatingExpense.objects.filter(status="approved").aggregate(t=Sum("amount"))["t"] or Decimal("0.00")
+    total_expenses = (Expense.objects.aggregate(t=Sum("amount"))["t"] or Decimal("0.00")) + op_exp_total
+
+    accounts = list(FinancialAccount.objects.filter(is_active=True))
+    cash_in_hand = sum((a.current_balance for a in accounts if a.account_type == "cash"), Decimal("0.00"))
+    bank_balance = sum((a.current_balance for a in accounts if a.account_type == "bank"), Decimal("0.00"))
+    customer_receivables = Customer.objects.aggregate(t=Sum("balance"))["t"] or Decimal("0.00")
+    supplier_payables = Supplier.objects.aggregate(t=Sum("current_balance"))["t"] or Decimal("0.00")
+    expense_breakdown = list(
+        OperatingExpense.objects.filter(status="approved").values("category__name").annotate(amount=Sum("amount")).order_by("-amount")[:8]
+    )
 
     total_revenue = order_rev + sale_rev
     total_cogs = order_cost + sale_cost
@@ -259,12 +270,17 @@ def dashboard_analytics_view(request):
             "confirmed_orders": Order.objects.filter(status="confirmed").count(),
             "pending_payments": float(pending_payments),
             "unread_notifications": Notification.objects.filter(is_read=False).count(),
+            "cash_in_hand": float(cash_in_hand),
+            "bank_balance": float(bank_balance),
+            "customer_receivables": float(customer_receivables),
+            "supplier_payables": float(supplier_payables),
         },
         "charts": {
             "monthly_sales": [{"month": str(r["m"])[:7], "sales": float(r["sales"] or 0), "profit": float((r["sales"] or 0) - (r["cost"] or 0))} for r in monthly_orders],
             "monthly_purchases": [{"month": str(r["m"])[:7], "purchases": float(r["purchases"] or 0)} for r in monthly_purchases],
             "bestsellers": [{"name": r["product_name"], "qty": r["qty"], "revenue": float(r["revenue"] or 0)} for r in bestsellers],
             "collection_sales": [{"collection": r["product__collection__name"] or "Unassigned", "revenue": float(r["revenue"] or 0), "qty": r["qty"]} for r in collection_sales],
+            "expense_breakdown": [{"category": r["category__name"] or "Other", "amount": float(r["amount"] or 0)} for r in expense_breakdown],
         },
         "recent_orders": OrderSerializer(Order.objects.select_related("customer").prefetch_related("items")[:8], many=True).data,
     })

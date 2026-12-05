@@ -4,10 +4,10 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
 import {
-  BarChart3, Bell, Boxes, ChevronDown, ClipboardList, CreditCard, ExternalLink,
-  FileSpreadsheet, FolderKanban, Layers, LayoutDashboard, LogOut, Menu, MessageCircle,
+  ArrowRightLeft, BarChart3, Bell, Boxes, ChevronDown, ClipboardList, CreditCard, ExternalLink,
+  FolderKanban, Landmark, LayoutDashboard, LogOut, Menu, MessageCircle,
   Package, Receipt, RotateCcw, Settings, Shield, ShoppingBag, ShoppingCart,
-  Store, Tags, Truck, Users, Wallet, X,
+  Store, Tags, TrendingUp, Truck, Users, Wallet, X,
 } from "lucide-react";
 import { logoutAuth } from "@/store/authSlice";
 import { useGetNotificationsQuery } from "@/store/api";
@@ -49,12 +49,22 @@ const NAV_GROUPS = [
     ],
   },
   {
-    title: "Finance & People",
+    title: "Accounts & Finance",
     items: [
-      { key: "payments", href: "/erp/payments", label: "Payments", icon: CreditCard },
+      { key: "accounts", href: "/erp/accounts", label: "Accounts & Ledgers", icon: Landmark },
+      { key: "accounts", href: "/erp/account-transfers", label: "Account Transfers", icon: ArrowRightLeft },
       { key: "expenses", href: "/erp/expenses", label: "Expenses", icon: Receipt },
+      { key: "profit_loss", href: "/erp/profit-loss", label: "Profit & Loss", icon: TrendingUp },
+      { key: "payments", href: "/erp/payments", label: "Sales Payments", icon: CreditCard },
+      { key: "reports", href: "/erp/reports", label: "Financial Reports", icon: BarChart3 },
+    ],
+  },
+  {
+    title: "Administration",
+    items: [
       { key: "customers", href: "/erp/customers", label: "Customers", icon: Users },
       { key: "users", href: "/erp/users", label: "User Management", icon: Shield },
+      { key: "notifications", href: "/erp/notifications", label: "Notifications", icon: Bell },
       { key: "settings", href: "/erp/settings", label: "Settings", icon: Settings },
     ],
   },

@@ -15,6 +15,9 @@ from apps.accounts.permissions import ModulePermission
 from apps.catalog.models import Product
 from apps.comms.models import notify
 from apps.inventory.models import record_stock_movement
+from apps.accounting.models import (
+    PartyLedgerEntry, post_account_transaction, post_journal_entry, resolve_payment_account,
+)
 
 
 class OrderItemSerializer(serializers.ModelSerializer):
@@ -371,16 +374,19 @@ class DirectSaleViewSet(viewsets.ModelViewSet):
         delivery = Decimal(str(d.get("delivery_charges") or "0"))
         tax = Decimal(str(d.get("tax") or "0"))
         total = max(Decimal("0.00"), (subtotal - discount + delivery + tax).quantize(Decimal("0.01")))
-        paid = Decimal(str(d.get("paid_amount") if d.get("paid_amount") is not None else total))
+        paid = Decimal(str(d.get("paid_amount") if d.get("paid_amount") not in (None, "") else total))
+        paid = min(total, max(Decimal("0.00"), paid))
         pstatus = "paid" if paid >= total else ("partial" if paid > 0 else "unpaid")
         profit = (subtotal - discount - cost_total).quantize(Decimal("0.01"))
+        pay_method = d.get("payment_method") or "cash"
+        pay_account = resolve_payment_account(d.get("payment_account"), pay_method) if paid > 0 else None
 
         sale = DirectSale.objects.create(
             customer=customer,
             customer_name=d.get("customer_name") or (customer.full_name if customer else "Walk-in Customer"),
             subtotal=subtotal, discount=discount, delivery_charges=delivery, tax=tax,
             total_amount=total, paid_amount=paid, cost_total=cost_total, profit=profit,
-            payment_method=d.get("payment_method") or "cash", payment_status=pstatus,
+            payment_account=pay_account, payment_method=pay_method, payment_status=pstatus,
             notes=d.get("notes") or "", created_by=request.user,
         )
         for prod, qty, price, cost, line, color_name in prepared:
@@ -393,9 +399,39 @@ class DirectSaleViewSet(viewsets.ModelViewSet):
                 stock_out=qty, unit_cost=cost, notes=f"Direct sale {sale.invoice_no}", actor=request.user,
             )
 
-        if customer and total > paid:
-            customer.balance = (customer.balance + (total - paid)).quantize(Decimal("0.01"))
+        due = (total - paid).quantize(Decimal("0.01"))
+        if customer and due > 0:
+            customer.balance = (customer.balance + due).quantize(Decimal("0.01"))
             customer.save(update_fields=["balance"])
+        if customer:
+            PartyLedgerEntry.objects.create(
+                party_type="customer", customer=customer, entry_date=sale.sale_date, entry_type="sale",
+                reference_no=sale.invoice_no, debit=total, credit=paid, balance_after=customer.balance,
+                payment_account=pay_account, notes=f"Direct Sale {sale.invoice_no}", created_by=request.user,
+            )
+        if paid > 0 and pay_account:
+            post_account_transaction(
+                account=pay_account, tx_type="sale_receipt", direction="in", amount=paid,
+                reference_type="DirectSale", reference_no=sale.invoice_no,
+                description=f"Sale {sale.invoice_no} ({sale.customer_name})", tx_date=sale.sale_date, actor=request.user,
+            )
+        # Double-entry: DR Cash/Bank (paid) + DR Receivables (due), CR Sales Revenue (total)
+        je_lines = [("4000", 0, total, None, f"Sales {sale.invoice_no}")]
+        if paid > 0:
+            je_lines.append(("1000", paid, 0, pay_account, f"Receipt {sale.invoice_no}"))
+        if due > 0:
+            je_lines.append(("1100", due, 0, None, f"Receivable {sale.customer_name}"))
+        post_journal_entry(
+            description=f"Direct Sale {sale.invoice_no}", reference_type="DirectSale", reference_no=sale.invoice_no,
+            entry_date=sale.sale_date, actor=request.user, lines=je_lines,
+        )
+        # Double-entry COGS: DR COGS (5000), CR Inventory Asset (1200)
+        if cost_total > 0:
+            post_journal_entry(
+                description=f"COGS for {sale.invoice_no}", reference_type="DirectSaleCOGS", reference_no=f"COGS-{sale.invoice_no}",
+                entry_date=sale.sale_date, actor=request.user,
+                lines=[("5000", cost_total, 0, None, "Cost of Goods Sold"), ("1200", 0, cost_total, None, "Inventory Out")],
+            )
 
         PaymentTransaction.objects.create(sale=sale, gateway="manual", amount=paid, status="verified" if paid > 0 else "pending", verified_at=timezone.now() if paid > 0 else None)
         log_audit(request, "sales", "create_direct_sale", "DirectSale", sale.id, {"invoice_no": sale.invoice_no, "total": str(total)})

@@ -5,14 +5,16 @@ from apps.accounts.models import Role, User
 from apps.catalog.models import Category, Collection, Color, Product, ProductImage
 from apps.inventory.models import StockLedger, record_stock_movement
 from apps.purchasing.models import Supplier
+from apps.accounting.models import ChartOfAccount, DEFAULT_COA, ExpenseCategory, FinancialAccount
 
 
 ROLES = [
     ("Super Admin", "super-admin", "Full unrestricted access to all ERP modules and role management.", ["*"]),
-    ("Admin", "admin", "Full operational access across store, inventory, sales, purchasing, and reports.", [
+    ("Admin", "admin", "Full operational access across store, inventory, sales, purchasing, accounts, and reports.", [
         "dashboard.*", "customers.*", "suppliers.*", "collections.*", "categories.*", "products.*",
         "purchases.*", "purchase_payments.*", "inventory.*", "stock_ledger.*", "sales.*", "orders.*",
-        "whatsapp_orders.*", "payments.*", "returns.*", "expenses.*", "reports.*", "notifications.*", "settings.*",
+        "whatsapp_orders.*", "payments.*", "returns.*", "expenses.*", "accounts.*", "profit_loss.*",
+        "reports.*", "notifications.*", "settings.*",
     ]),
     ("Sales Manager", "sales-manager", "Manages sales, orders, customers, and WhatsApp orders without viewing purchase costs.", [
         "dashboard.view", "customers.*", "sales.*", "orders.*", "whatsapp_orders.*", "returns.*",
@@ -26,8 +28,8 @@ ROLES = [
         "dashboard.view", "collections.*", "categories.*", "products.view", "products.create", "products.update",
         "inventory.*", "stock_ledger.*", "returns.view", "notifications.view",
     ]),
-    ("Accountant", "accountant", "Manages payments, purchase payments, expenses, and financial reports.", [
-        "dashboard.view", "payments.*", "purchase_payments.*", "expenses.*", "reports.*",
+    ("Accountant", "accountant", "Manages accounts, expenses, profit & loss, payments, and financial reports.", [
+        "dashboard.view", "accounts.*", "expenses.*", "profit_loss.*", "payments.*", "purchase_payments.*", "reports.*",
         "orders.view", "sales.view", "purchases.view", "suppliers.view", "customers.view", "products.view_cost",
     ]),
     ("Order Manager", "order-manager", "Processes website and WhatsApp orders, returns, and customer inquiries.", [
@@ -165,4 +167,17 @@ class Command(BaseCommand):
         Supplier.objects.get_or_create(phone="03001112233", defaults={"name": "Faisalabad Heritage Mills", "business_name": "Faisalabad Heritage Textile Mills", "contact_person": "Tariq Mahmood", "city": "Faisalabad", "whatsapp": "03001112233"})
         Supplier.objects.get_or_create(phone="03214445566", defaults={"name": "Lahore Fine Weaves", "business_name": "Lahore Fine Weaves Pvt Ltd", "contact_person": "Kamran Siddiqui", "city": "Lahore", "whatsapp": "03214445566"})
 
-        self.stdout.write(self.style.SUCCESS(f"Seeded {Role.objects.count()} roles, {Collection.objects.count()} collections, {Category.objects.count()} categories, {Product.objects.count()} products, {Supplier.objects.count()} suppliers."))
+        # Seed Chart of Accounts, default Financial Accounts, and 11 Expense Categories
+        for code, name, cat in DEFAULT_COA:
+            ChartOfAccount.objects.get_or_create(code=code, defaults={"name": name, "category": cat, "is_system": True})
+        coa_cash = ChartOfAccount.objects.get(code="1000")
+        FinancialAccount.objects.get_or_create(name="Cash in Hand", defaults={"account_type": "cash", "coa": coa_cash, "description": "Main shop cash drawer"})
+        FinancialAccount.objects.get_or_create(name="Main Bank Account", defaults={"account_type": "bank", "bank_name": "Meezan Bank", "coa": coa_cash, "description": "Primary business bank account"})
+
+        for cname in [
+            "Electricity", "Shop Rent", "Employee Salary", "Transportation", "Packaging",
+            "Internet", "Marketing", "Maintenance", "Office Supplies", "Delivery Charges", "Other Expenses",
+        ]:
+            ExpenseCategory.objects.get_or_create(name=cname)
+
+        self.stdout.write(self.style.SUCCESS(f"Seeded {Role.objects.count()} roles, {Collection.objects.count()} collections, {Category.objects.count()} categories, {Product.objects.count()} products, {FinancialAccount.objects.count()} accounts, {ExpenseCategory.objects.count()} expense categories."))

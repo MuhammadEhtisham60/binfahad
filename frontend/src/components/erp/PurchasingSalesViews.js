@@ -6,7 +6,7 @@ import { useDialog } from "@/components/ui/DialogProvider";
 import {
   useConvertWhatsAppToOrderMutation, useCreateDirectSaleMutation, useCreatePurchaseMutation,
   useCreatePurchasePaymentMutation, useCreateSupplierMutation, useCreateWhatsAppEntryMutation,
-  useGetCustomersQuery, useGetDirectSalesQuery, useGetOrdersQuery, useGetProductsQuery,
+  useGetCustomersQuery, useGetDirectSalesQuery, useGetFinancialAccountsQuery, useGetOrdersQuery, useGetProductsQuery,
   useGetPurchasePaymentsQuery, useGetPurchasesQuery, useGetSuppliersQuery, useGetWhatsAppInboxQuery,
   useReversePurchaseMutation, useUpdateOrderPaymentMutation, useUpdateOrderStatusMutation,
 } from "@/store/api";
@@ -49,9 +49,10 @@ export function PurchasesView() {
   const { data } = useGetPurchasesQuery();
   const { data: sups } = useGetSuppliersQuery();
   const { data: prods } = useGetProductsQuery({ include_inactive: "1" });
+  const { data: accounts = [] } = useGetFinancialAccountsQuery();
   const [createPur, { isLoading }] = useCreatePurchaseMutation();
   const [reversePur] = useReversePurchaseMutation();
-  const [f, setF] = useState({ supplier: "", payment_method: "credit", paid_amount: 0, discount: 0, additional_charges: 0, notes: "" });
+  const [f, setF] = useState({ supplier: "", payment_method: "credit", payment_account: "", paid_amount: 0, discount: 0, additional_charges: 0, notes: "" });
   const [lines, setLines] = useState([{ product: "", quantity: 10, purchase_rate: 2500, color_name: "" }]);
   const [msg, setMsg] = useState("");
   const rows = data?.results || [];
@@ -65,6 +66,7 @@ export function PurchasesView() {
       const res = await createPur({
         ...f,
         supplier: Number(f.supplier),
+        payment_account: f.payment_account ? Number(f.payment_account) : null,
         items: lines.filter((l) => l.product).map((l) => ({ product: Number(l.product), quantity: Number(l.quantity), purchase_rate: Number(l.purchase_rate), color_name: l.color_name })),
       }).unwrap();
       setMsg(`Purchase ${res.purchase_no} posted! Inventory & supplier balance updated.`);
@@ -79,9 +81,10 @@ export function PurchasesView() {
       <h1 className="font-serif text-3xl">Purchase Management</h1>
       <form onSubmit={submit} className="bg-white border border-stone/20 p-5 space-y-4 text-xs">
         <h2 className="font-serif text-xl">Record New Purchase Invoice</h2>
-        <div className="grid sm:grid-cols-4 gap-3">
+        <div className="grid sm:grid-cols-5 gap-3">
           <div><label className="label">Supplier *</label><select required className="field !py-2 bg-white" value={f.supplier} onChange={(e) => setF({ ...f, supplier: e.target.value })}><option value="">Select…</option>{suppliers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></div>
           <div><label className="label">Payment Method</label><select className="field !py-2 bg-white" value={f.payment_method} onChange={(e) => setF({ ...f, payment_method: e.target.value })}><option value="cash">Cash Purchase</option><option value="bank_transfer">Bank Transfer</option><option value="online">Online Payment</option><option value="credit">Credit / Pay Later</option><option value="partial">Partial Payment</option></select></div>
+          <div><label className="label">Payment Account</label><select className="field !py-2 bg-white" value={f.payment_account} onChange={(e) => setF({ ...f, payment_account: e.target.value })}><option value="">Auto (Cash/Bank)</option>{accounts.map((a) => <option key={a.id} value={a.id}>{a.name} ({formatPKR(a.current_balance)})</option>)}</select></div>
           <div><label className="label">Paid Now (PKR)</label><input type="number" className="field !py-2" value={f.paid_amount} onChange={(e) => setF({ ...f, paid_amount: e.target.value })} /></div>
           <div><label className="label">Additional Charges</label><input type="number" className="field !py-2" value={f.additional_charges} onChange={(e) => setF({ ...f, additional_charges: e.target.value })} /></div>
         </div>
@@ -163,8 +166,9 @@ export function DirectSalesView() {
   const { data } = useGetDirectSalesQuery();
   const { data: prods } = useGetProductsQuery({ include_inactive: "1" });
   const { data: custs } = useGetCustomersQuery();
+  const { data: accounts = [] } = useGetFinancialAccountsQuery();
   const [createSale, { isLoading }] = useCreateDirectSaleMutation();
-  const [f, setF] = useState({ customer: "", customer_name: "Walk-in Customer", payment_method: "cash", discount: 0, delivery_charges: 0, tax: 0, notes: "" });
+  const [f, setF] = useState({ customer: "", customer_name: "Walk-in Customer", payment_method: "cash", payment_account: "", paid_amount: "", discount: 0, delivery_charges: 0, tax: 0, notes: "" });
   const [lines, setLines] = useState([{ product: "", quantity: 1, unit_price: "", color_name: "" }]);
   const [msg, setMsg] = useState("");
   const rows = data?.results || [];
@@ -177,6 +181,8 @@ export function DirectSalesView() {
       const res = await createSale({
         ...f,
         customer: f.customer ? Number(f.customer) : null,
+        payment_account: f.payment_account ? Number(f.payment_account) : null,
+        paid_amount: f.paid_amount === "" ? undefined : Number(f.paid_amount),
         items: lines.filter((l) => l.product).map((l) => ({ product: Number(l.product), quantity: Number(l.quantity), unit_price: l.unit_price ? Number(l.unit_price) : undefined, color_name: l.color_name })),
       }).unwrap();
       setMsg(`Sale Invoice ${res.invoice_no} posted! Profit: ${formatPKR(res.profit)}`);
@@ -190,10 +196,11 @@ export function DirectSalesView() {
     <div className="space-y-6">
       <h1 className="font-serif text-3xl">Direct Sales (Shop POS)</h1>
       <form onSubmit={submit} className="bg-white border border-stone/20 p-5 space-y-4 text-xs">
-        <div className="grid sm:grid-cols-4 gap-3">
+        <div className="grid sm:grid-cols-5 gap-3">
           <div><label className="label">Customer</label><select className="field !py-2 bg-white" value={f.customer} onChange={(e) => setF({ ...f, customer: e.target.value })}><option value="">Walk-in Customer</option>{(custs?.results || []).map((c) => <option key={c.id} value={c.id}>{c.full_name} ({c.phone})</option>)}</select></div>
           <div><label className="label">Customer Name</label><input className="field !py-2" value={f.customer_name} onChange={(e) => setF({ ...f, customer_name: e.target.value })} /></div>
-          <div><label className="label">Payment Method</label><select className="field !py-2 bg-white" value={f.payment_method} onChange={(e) => setF({ ...f, payment_method: e.target.value })}><option value="cash">Cash</option><option value="bank_transfer">Bank Transfer</option><option value="card">Card</option><option value="other">Other</option></select></div>
+          <div><label className="label">Payment Account</label><select className="field !py-2 bg-white" value={f.payment_account} onChange={(e) => setF({ ...f, payment_account: e.target.value })}><option value="">Auto (Cash/Bank)</option>{accounts.map((a) => <option key={a.id} value={a.id}>{a.name} ({formatPKR(a.current_balance)})</option>)}</select></div>
+          <div><label className="label">Received Now (blank = full)</label><input type="number" min={0} className="field !py-2" value={f.paid_amount} onChange={(e) => setF({ ...f, paid_amount: e.target.value })} /></div>
           <div><label className="label">Discount (PKR)</label><input type="number" className="field !py-2" value={f.discount} onChange={(e) => setF({ ...f, discount: e.target.value })} /></div>
         </div>
         {lines.map((l, i) => (

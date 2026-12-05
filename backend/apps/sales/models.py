@@ -66,7 +66,7 @@ class Order(models.Model):
     total_amount = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal("0.00"))
     paid_amount = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal("0.00"))
     cost_total = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal("0.00"))
-
+    payment_account = models.ForeignKey("accounting.FinancialAccount", null=True, blank=True, on_delete=models.SET_NULL, related_name="orders")
     payment_method = models.CharField(max_length=30, choices=PAYMENT_METHODS, default="cod")
     payment_status = models.CharField(max_length=20, choices=PAYMENT_STATUSES, default="pending", db_index=True)
     status = models.CharField(max_length=20, choices=STATUSES, default="pending", db_index=True)
@@ -125,6 +125,7 @@ class DirectSale(models.Model):
     paid_amount = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal("0.00"))
     cost_total = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal("0.00"))
     profit = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal("0.00"))
+    payment_account = models.ForeignKey("accounting.FinancialAccount", null=True, blank=True, on_delete=models.SET_NULL, related_name="direct_sales")
     payment_method = models.CharField(max_length=30, choices=PAYMENT_METHODS, default="cash")
     payment_status = models.CharField(max_length=20, choices=PAYMENT_STATUSES, default="paid", db_index=True)
     notes = models.TextField(blank=True, default="")

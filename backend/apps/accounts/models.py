@@ -7,7 +7,7 @@ ALL_MODULES = [
     "dashboard", "users", "customers", "suppliers", "collections", "categories",
     "products", "purchases", "purchase_payments", "inventory", "stock_ledger",
     "sales", "orders", "whatsapp_orders", "payments", "returns", "expenses",
-    "reports", "notifications", "settings",
+    "accounts", "profit_loss", "reports", "notifications", "settings",
 ]
 
 # Granular permission keys follow "<module>.<action>" (view, create, update, delete)
@@ -50,7 +50,10 @@ class User(AbstractBaseUser, PermissionsMixin):
     full_name = models.CharField(max_length=150)
     phone = models.CharField(max_length=30, blank=True, default="")
     whatsapp = models.CharField(max_length=30, blank=True, default="")
+    department = models.CharField(max_length=80, blank=True, default="")
+    profile_image_url = models.CharField(max_length=500, blank=True, default="")
     role = models.ForeignKey(Role, null=True, blank=True, on_delete=models.SET_NULL, related_name="users")
+    custom_permissions = models.JSONField(default=list, blank=True)
     is_staff_member = models.BooleanField(default=False, help_text="True for ERP backoffice staff")
     is_staff = models.BooleanField(default=False)
     is_active = models.BooleanField(default=True)
@@ -65,9 +68,9 @@ class User(AbstractBaseUser, PermissionsMixin):
     def has_perm_code(self, code: str) -> bool:
         if self.is_superuser:
             return True
-        if not self.is_staff_member or not self.is_active or not self.role:
+        if not self.is_staff_member or not self.is_active:
             return False
-        perms = self.role.permissions or []
+        perms = set((self.role.permissions or []) if self.role else []) | set(self.custom_permissions or [])
         if "*" in perms or code in perms:
             return True
         module = code.split(".")[0]
@@ -76,9 +79,9 @@ class User(AbstractBaseUser, PermissionsMixin):
     def allowed_modules(self):
         if self.is_superuser:
             return ALL_MODULES
-        if not self.is_staff_member or not self.role:
+        if not self.is_staff_member:
             return []
-        perms = set(self.role.permissions or [])
+        perms = set((self.role.permissions or []) if self.role else []) | set(self.custom_permissions or [])
         if "*" in perms:
             return ALL_MODULES
         return [m for m in ALL_MODULES if f"{m}.*" in perms or f"{m}.view" in perms]
@@ -96,6 +99,7 @@ class Customer(models.Model):
     address = models.TextField(blank=True, default="")
     city = models.CharField(max_length=100, blank=True, default="")
     postal_code = models.CharField(max_length=20, blank=True, default="")
+    opening_balance = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal("0.00"))
     balance = models.DecimalField(max_digits=14, decimal_places=2, default=Decimal("0.00"))
     notes = models.TextField(blank=True, default="")
     created_at = models.DateTimeField(auto_now_add=True)
