@@ -104,7 +104,7 @@ export default function ErpShell({ children }) {
         <button type="button" onClick={() => setMobileOpen(false)} className="lg:hidden p-1 text-taupe"><X size={20} /></button>
       </div>
 
-      <nav className="flex-1 overflow-y-auto p-3 space-y-4">
+      <nav className="flex-1 overflow-y-auto sidebar-scroll p-3 space-y-4">
         {NAV_GROUPS.map((g) => {
           const visibleItems = g.items.filter((it) => isSuper || allowed.has(it.key));
           if (!visibleItems.length) return null;

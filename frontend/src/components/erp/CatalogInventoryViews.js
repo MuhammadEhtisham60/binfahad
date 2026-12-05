@@ -77,7 +77,9 @@ export function CategoriesView() {
 export function ProductsErpView() {
   const dialog = useDialog();
   const [q, setQ] = useState("");
-  const { data } = useGetProductsQuery({ search: q, include_inactive: "1" });
+  const [categoryFilter, setCategoryFilter] = useState("");
+  const [fabricName, setFabricName] = useState("");
+  const { data } = useGetProductsQuery({ search: q, category: categoryFilter, variety: fabricName });
   const { data: cols = [] } = useGetCollectionsQuery();
   const { data: cats = [] } = useGetCategoriesQuery();
   const { data: colors = [] } = useGetColorsQuery();
@@ -120,9 +122,32 @@ export function ProductsErpView() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h1 className="font-serif text-3xl">Products ({data?.count ?? rows.length})</h1>
-        <div className="flex gap-3">
-          <input placeholder="Search SKU or name…" className="field !py-2 !min-h-0 text-xs w-56" value={q} onChange={(e) => setQ(e.target.value)} />
-          <button onClick={() => setOpen((o) => !o)} className="btn btn-primary !py-2 !px-4 text-xs">{open ? "Close Form" : "+ Add Product"}</button>
+        <button onClick={() => setOpen((o) => !o)} className="btn btn-primary !py-2 !px-4 text-xs">{open ? "Close Form" : "+ Add Product"}</button>
+      </div>
+
+      <div className="bg-white border border-stone/20 p-4 grid sm:grid-cols-4 gap-3 items-end text-xs">
+        <div>
+          <label className="label">Category</label>
+          <select className="field !py-2 !min-h-0 bg-white text-xs" value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)}>
+            <option value="">All Categories</option>
+            {cats.map((c) => <option key={c.id} value={c.slug}>{c.name}</option>)}
+          </select>
+        </div>
+        <div>
+          <label className="label">Fabric Name</label>
+          <input placeholder="e.g. Boski, Cotton, Giza…" className="field !py-2 !min-h-0 text-xs" value={fabricName} onChange={(e) => setFabricName(e.target.value)} />
+        </div>
+        <div>
+          <label className="label">Search</label>
+          <input placeholder="Search product, SKU, quality…" className="field !py-2 !min-h-0 text-xs" value={q} onChange={(e) => setQ(e.target.value)} />
+        </div>
+        <div className="flex gap-2">
+          {(q || categoryFilter || fabricName) && (
+            <button type="button" onClick={() => { setQ(""); setCategoryFilter(""); setFabricName(""); }}
+              className="btn btn-outline-dark !py-2 !px-4 !min-h-0 text-xs w-full">
+              Reset Filters
+            </button>
+          )}
         </div>
       </div>
 

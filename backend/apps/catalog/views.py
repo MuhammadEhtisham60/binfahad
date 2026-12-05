@@ -1,5 +1,5 @@
 from decimal import Decimal
-from django.db.models import Count, F, Q
+from django.db.models import Count, F, ProtectedError, Q
 from rest_framework import serializers, viewsets
 from rest_framework.decorators import action, api_view, permission_classes
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -180,8 +180,7 @@ class ProductViewSet(viewsets.ModelViewSet):
     def get_queryset(self):
         qs = Product.objects.select_related("category", "collection").prefetch_related("colors", "images", "variants__color")
         p = self.request.query_params
-        is_staff = self.request.user.is_authenticated and (self.request.user.is_superuser or self.request.user.is_staff_member)
-        if not is_staff and p.get("include_inactive") != "1":
+        if p.get("include_inactive") != "1":
             qs = qs.filter(is_active=True)
 
         # Multi-select filters (comma-separated slugs or IDs)
@@ -205,6 +204,8 @@ class ProductViewSet(viewsets.ModelViewSet):
         if p.get("quality"):
             quals = [v.strip() for v in p["quality"].split(",") if v.strip()]
             qs = qs.filter(quality__in=quals)
+        if p.get("variety"):
+            qs = qs.filter(Q(variety__icontains=p["variety"].strip()) | Q(name__icontains=p["variety"].strip()))
         if p.get("length"):
             lens = [v.strip() for v in p["length"].split(",") if v.strip()]
             qs = qs.filter(length__in=lens)
@@ -272,6 +273,21 @@ class ProductViewSet(viewsets.ModelViewSet):
     def perform_update(self, serializer):
         obj = serializer.save()
         log_audit(self.request, "products", "update", "Product", obj.id, {"sku": obj.sku})
+
+    def destroy(self, request, *args, **kwargs):
+        instance = self.get_object()
+        try:
+            sku = instance.sku
+            pid = instance.id
+            instance.delete()
+            log_audit(request, "products", "delete", "Product", pid, {"sku": sku})
+            return Response({"ok": True, "deleted": True})
+        except ProtectedError:
+            # Preserve historical Stock Ledger / Order / Purchase audit integrity by archiving
+            instance.is_active = False
+            instance.save(update_fields=["is_active"])
+            log_audit(request, "products", "archive", "Product", instance.id, {"sku": instance.sku})
+            return Response({"ok": True, "archived": True})
 
 
 @api_view(["GET", "POST", "DELETE"])

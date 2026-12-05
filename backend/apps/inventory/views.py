@@ -80,7 +80,7 @@ class StockAdjustmentViewSet(viewsets.ModelViewSet):
 @api_view(["GET"])
 @permission_classes([ModulePermission])
 def inventory_summary_view(request):
-    products = Product.objects.select_related("category", "collection").prefetch_related("colors")
+    products = Product.objects.filter(is_active=True).select_related("category", "collection").prefetch_related("colors")
     items = []
     total_units = 0
     total_value = Decimal("0.00")

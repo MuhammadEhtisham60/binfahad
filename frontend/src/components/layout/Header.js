@@ -89,7 +89,7 @@ export default function Header({ categories }) {
 
       {/* Mobile drawer */}
       <div className={`xl:hidden fixed inset-x-0 top-[72px] bottom-0 bg-ink transition-transform duration-500 ${open ? "translate-x-0" : "translate-x-full"}`} aria-hidden={!open}>
-        <nav aria-label="Mobile" className="container-x py-10 flex flex-col overflow-y-auto h-full">
+        <nav aria-label="Mobile" className="container-x py-10 flex flex-col overflow-y-auto sidebar-scroll h-full">
           {links.map((l, i) => (
             <Link key={l.href} href={l.href} tabIndex={open ? 0 : -1}
               className={`font-serif text-4xl py-3 border-b border-taupe/15 ${active(l.href) ? "text-taupe" : "text-smoke"}`}
