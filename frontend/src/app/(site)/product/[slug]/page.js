@@ -2,14 +2,14 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import ProductDetail from "@/components/shop/ProductDetail";
 import ProductGrid from "@/components/shop/ProductGrid";
-import { getProduct, getRelated } from "@/lib/repo";
+import { fetchProductBySlug, fetchRelatedProducts } from "@/lib/backend-api";
 import { site } from "@/config/site";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const p = getProduct(slug);
+  const p = await fetchProductBySlug(slug);
   if (!p) return {};
   const desc = p.description.slice(0, 155);
   return {
@@ -22,9 +22,9 @@ export async function generateMetadata({ params }) {
 
 export default async function ProductPage({ params }) {
   const { slug } = await params;
-  const p = getProduct(slug);
+  const p = await fetchProductBySlug(slug);
   if (!p) notFound();
-  const related = getRelated(p);
+  const related = await fetchRelatedProducts(p);
   const jsonLd = {
     "@context": "https://schema.org", "@type": "Product", name: p.name, sku: p.sku, description: p.description,
     image: p.images.map((i) => (i.startsWith("http") ? i : site.url + i)), category: p.category_name, brand: { "@type": "Brand", name: site.name },

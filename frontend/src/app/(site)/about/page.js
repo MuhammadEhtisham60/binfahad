@@ -4,7 +4,7 @@ import Img from "@/components/ui/Img";
 import { Reveal, ImageReveal, SplitHeading } from "@/components/animation/Motion";
 import { FounderAbout } from "@/components/home/Founder";
 import { SectionHead } from "@/components/home/Sections";
-import { getCategories } from "@/lib/repo";
+import { fetchCategories } from "@/lib/backend-api";
 import { Gem, Layers, Sparkles, HeartHandshake, ShieldCheck } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -19,8 +19,8 @@ const COMMIT = [
   [HeartHandshake, "Customer Satisfaction"], [Sparkles, "Reliable Service"],
 ];
 
-export default function AboutPage() {
-  const categories = getCategories();
+export default async function AboutPage() {
+  const categories = (await fetchCategories()).slice(0, 4);
   return (
     <>
       <PageBanner eyebrow="About Us" title="THE STORY OF BINFAHAD FABRIC'S" subtitle="Where Timeless Tradition Meets Refined Elegance." image="/images/story.jpg" />

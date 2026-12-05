@@ -2,14 +2,16 @@ import { Suspense } from "react";
 import PageBanner from "@/components/layout/PageBanner";
 import ShopFilters from "./ShopFilters";
 import ProductGrid from "./ProductGrid";
-import { getCategories, getProducts } from "@/lib/repo";
+import { fetchCategories, fetchProducts } from "@/lib/backend-api";
 
-export default function Catalog({ category, searchParams = {}, title, subtitle, image, eyebrow, count }) {
+export default async function Catalog({ category, searchParams = {}, title, subtitle, image, eyebrow, count }) {
   const sp = searchParams;
-  const products = getProducts({
-    category: category?.slug || sp.category, q: sp.q, sort: sp.sort, minPrice: sp.min, maxPrice: sp.max, inStock: sp.stock === "1",
-  });
-  const categories = getCategories();
+  const [products, categories] = await Promise.all([
+    fetchProducts({
+      category: category?.slug || sp.category, q: sp.q, sort: sp.sort, minPrice: sp.min, maxPrice: sp.max, inStock: sp.stock === "1",
+    }),
+    fetchCategories(),
+  ]);
   return (
     <>
       <PageBanner eyebrow={eyebrow} title={title} subtitle={subtitle} image={image} />

@@ -1,12 +1,12 @@
 import { notFound } from "next/navigation";
 import Catalog from "@/components/shop/Catalog";
-import { getCategory } from "@/lib/repo";
+import { fetchCategoryOrCollection } from "@/lib/backend-api";
 
 export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const c = getCategory(slug);
+  const c = await fetchCategoryOrCollection(slug);
   if (!c) return {};
   return {
     title: `${c.name} Collection – Men's Unstitched Fabric`,
@@ -18,7 +18,7 @@ export async function generateMetadata({ params }) {
 
 export default async function CollectionPage({ params, searchParams }) {
   const { slug } = await params;
-  const c = getCategory(slug);
+  const c = await fetchCategoryOrCollection(slug);
   if (!c) notFound();
   return (
     <Catalog category={c} count={c.product_count} searchParams={await searchParams} eyebrow="Collection"

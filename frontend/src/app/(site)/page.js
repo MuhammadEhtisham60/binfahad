@@ -5,7 +5,7 @@ import { FounderHome } from "@/components/home/Founder";
 import NewsletterForm from "@/components/home/NewsletterForm";
 import ProductGrid from "@/components/shop/ProductGrid";
 import { Reveal } from "@/components/animation/Motion";
-import { getCategories, getProducts } from "@/lib/repo";
+import { fetchCategories, fetchProducts } from "@/lib/backend-api";
 import { site } from "@/config/site";
 
 export const dynamic = "force-dynamic";
@@ -15,10 +15,13 @@ export const metadata = {
   description: site.description,
 };
 
-export default function HomePage() {
-  const categories = getCategories().slice(0, 4);
-  let best = getProducts({ bestseller: true, limit: 8 });
-  if (best.length < 4) best = getProducts({ limit: 8 });
+export default async function HomePage() {
+  const [allCats, bestRaw] = await Promise.all([
+    fetchCategories(),
+    fetchProducts({ bestseller: true, limit: 8 }),
+  ]);
+  const categories = allCats.slice(0, 4);
+  const best = bestRaw.length >= 4 ? bestRaw : await fetchProducts({ limit: 8 });
 
   const jsonLd = {
     "@context": "https://schema.org", "@type": "Organization", name: site.name, url: site.url,

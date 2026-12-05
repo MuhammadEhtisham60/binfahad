@@ -5,12 +5,12 @@ import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import WhatsAppFloat from "@/components/layout/WhatsAppFloat";
 import CartToast from "@/components/cart/CartToast";
-import { getCategories } from "@/lib/repo";
+import { fetchCategories } from "@/lib/backend-api";
 
 export const dynamic = "force-dynamic";
 
-export default function SiteLayout({ children }) {
-  const categories = getCategories().map(({ slug, name }) => ({ slug, name }));
+export default async function SiteLayout({ children }) {
+  const categories = (await fetchCategories()).slice(0, 6).map(({ slug, name }) => ({ slug, name }));
   return (
     <CartProvider>
       <SmoothScroll />
